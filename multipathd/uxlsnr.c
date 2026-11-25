@@ -441,6 +441,14 @@ void wait_for_event(struct list_head *wait_node, struct list_head *wait_list)
 	c->is_waiting = true;
 }
 
+/* move wait_nodes from "list" to the tail of "head". Reinitialize "list" */
+void splice_wait_list(struct list_head *list, struct list_head *head)
+{
+	pthread_mutex_lock(&client_wait_lock);
+	list_splice_tail_init(list, head);
+	pthread_mutex_unlock(&client_wait_lock);
+}
+
 void wakeup_event_waiter(struct list_head *wait_list)
 {
 	bool have_waiter = false;
